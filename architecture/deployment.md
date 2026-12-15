@@ -4,7 +4,7 @@ owner: platform-team
 service: platform
 status: accepted
 diataxis: explanation
-last_verified: 2026-11-02
+last_verified: 2026-12-14
 tags: [architecture, deployment, topology, devops, networking, slo, disaster-recovery, release, observability]
 related: [overview, capacity, landscape, adr-0001-two-service-split, adr-0005-single-origin-edge-routing, adr-0007-managed-container-platform, adr-0008-doc-placement-by-scope]
 ---
@@ -40,7 +40,7 @@ detail". Decisions: [ADR 0005](../adr/0005-single-origin-edge-routing.md) (edge)
   admin tooling / future service clients ──▶ internal LB ──▶ care-api :3101  /internal/doctors/*
 
   care-worker ──service token──▶ internal LB ──▶ identity-api :3100  /internal/users/contacts (ADR 0010)
-  egress:   identity-worker → email provider · care-worker → email provider, object storage (quarantine purge) · care-api → video room provider, object storage
+  egress:   identity-worker → email provider · care-worker → email provider, object storage (quarantine purge) · care-api → video room provider, object storage · care-api, care-worker → LLM provider (off by default, ADR 0012)
   browser:  presigned POST / GET straight to care-service's private bucket (ADR 0011) — never through the edge or an API
   secrets:  managed secrets store → each service's own secrets (never shared)
   logs:     stdout JSON + embedded metrics → platform log service → alerts
@@ -81,8 +81,8 @@ per-IP bucket; with too high a value callers can spoof their address. Care logs 
 | `identity-api` | identity-service | one image, both listeners | min 2, max 6, across AZs | **none** | own Postgres, own Redis |
 | `identity-worker` | identity-service | same image, worker entrypoint | 1 | email provider | own Postgres |
 | `identity-migrate` | identity-service | same image, migrate entrypoint | one-off per release | none | own Postgres |
-| `care-api` | care-service | one image, both listeners | min 2, max 6, across AZs | video provider, object storage | own Postgres, own Redis, Identity internal LB and JWKS |
-| `care-worker` | care-service | same image, worker entrypoint | 1 (loops: one `identity-sync` loop serving the verification, suspension and reinstatement jobs, suspension first; `upload-intent-purge`; `audit-partitions`; notification loops; `availability-refresh`, `availability-sweep` (built 2026-10-23, care ADR 0024)) | email provider, object storage | own Postgres, own Redis, Identity internal LB |
+| `care-api` | care-service | one image, both listeners | min 2, max 6, across AZs | video provider, object storage, LLM provider (off by default) | own Postgres, own Redis, Identity internal LB and JWKS |
+| `care-worker` | care-service | same image, worker entrypoint | 1 (loops: one `identity-sync` loop serving the verification, suspension and reinstatement jobs, suspension first; `upload-intent-purge`; `audit-partitions`; notification loops; `availability-refresh`, `availability-sweep` (built 2026-10-23, care ADR 0024); `ai-drafts`, `ai-retention`, `audit-retention` (built 2026-12-12, ADR 0012)) | email provider, object storage, LLM provider (off by default) | own Postgres, own Redis, Identity internal LB |
 | `care-migrate` | care-service | same image, migrate entrypoint | one-off per release | none | own Postgres |
 
 **Network rules (every service):**

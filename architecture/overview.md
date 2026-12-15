@@ -4,7 +4,7 @@ owner: platform-team
 service: platform
 status: stable
 diataxis: explanation
-last_verified: 2026-09-15
+last_verified: 2026-12-14
 tags: [architecture, overview, c4, platform, services, baseline]
 related: [prd, landscape, deployment, capacity, data-ownership, service-catalog, glossary, adr-0001-two-service-split, adr-0005-single-origin-edge-routing, adr-0007-managed-container-platform, adr-0008-doc-placement-by-scope]
 ---
@@ -42,7 +42,8 @@ layering, request pipeline — live in that service's repo.
   │ provider     │  │ provider         │  │                │
   └──────────────┘  └──────────────────┘  └────────────────┘
 
-  Future (Phase 2): AI & Retrieval service — a third system inside the platform boundary.
+  care-service ──▶ LLM provider (OpenAI, external): complaint parsing, summaries — built, off by default (ADR 0012)
+  Future (Phase 2): AI & Retrieval service (ICD-10, help assistant, booking agent) — a third system.
 ```
 
 ## C4 — Level 2: Containers and communication
@@ -76,8 +77,8 @@ Ports are the local defaults; in production each listener sits behind its own lo
 | Service | Owns | Tier | Listeners | Data stores | Background work | Internals |
 |---|---|---|---|---|---|---|
 | identity-service | accounts, authentication, tokens, sessions, account status, service clients | 1 — nobody logs in without it | public `/api/auth/*`, `/api/users/*`, `/.well-known/jwks.json`; internal `/internal/*` | own PostgreSQL; own Redis (Tier 2) | `identity-worker`: transactional outbox (emails), purges | [`vcare-identity-api/docs/architecture/overview.md`](../../vcare-identity-api/docs/architecture/overview.md) |
-| care-service | doctors, verification, schedules, consultations, patient profiles, medical records, help center, audit | 1 — search, booking, consultations | public every other `/api/*`; internal `/internal/doctors/*` | own PostgreSQL (`btree_gist`); own Redis (Tier 2); private object storage | `care-worker`: Identity-sync retrier, notification outbox, reminders, cache refresh (care ADR 0008) | [`vcare-care-api/docs/architecture/overview.md`](../../vcare-care-api/docs/architecture/overview.md) |
-| ai-retrieval-service | complaint parsing, summaries, ICD-10 lookup, help assistant, booking agent | Phase 2 — not built | — | vector store, model providers (planned) | — | [landscape.md → Phase 2](./landscape.md#phase-2--ai--retrieval-placement) |
+| care-service | doctors, verification, schedules, consultations, patient profiles, medical records, help center, audit | 1 — search, booking, consultations | public every other `/api/*`; internal `/internal/doctors/*` | own PostgreSQL (`btree_gist`); own Redis (Tier 2); private object storage | `care-worker`: Identity-sync retrier, notification outbox, reminders, cache refresh, AI drafts, AI and audit retention (care ADR 0008) | [`vcare-care-api/docs/architecture/overview.md`](../../vcare-care-api/docs/architecture/overview.md) |
+| ai-retrieval-service | ICD-10 lookup, help assistant, booking agent (complaint parsing and summaries are in care-service, ADR 0012) | Phase 2 — not built | — | vector store, model providers (planned) | — | [landscape.md → Phase 2](./landscape.md#phase-2--ai--retrieval-placement) |
 
 Registry with owners and status: [catalog/service-catalog.md](../catalog/service-catalog.md).
 

@@ -5,7 +5,7 @@ service: platform
 status: accepted
 diataxis: explanation
 date: 2026-09-15
-last_verified: 2026-09-15
+last_verified: 2026-12-15
 tags: [adr, decision, account-status, cross-service, integration, reinstatement]
 related: [landscape, data-ownership, adr-0006-doctor-account-status-via-care-only, adr-0003-service-token-s2s-auth]
 ---

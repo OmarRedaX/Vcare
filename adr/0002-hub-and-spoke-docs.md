@@ -5,7 +5,7 @@ service: platform
 status: accepted
 diataxis: explanation
 date: 2026-09-14
-last_verified: 2026-09-14
+last_verified: 2026-12-14
 tags: [adr, decision, documentation, ai]
 related: [adr-0001-two-service-split, service-catalog]
 ---

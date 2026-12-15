@@ -4,7 +4,7 @@ owner: platform-team
 service: platform
 status: stable
 diataxis: explanation
-last_verified: 2026-10-29
+last_verified: 2026-12-14
 tags: [architecture, landscape, dependencies, integration, service-auth, failure-policy]
 related: [prd, overview, deployment, capacity, service-catalog, data-ownership, glossary, adr-0001-two-service-split, adr-0003-service-token-s2s-auth, adr-0005-single-origin-edge-routing, adr-0006-doctor-account-status-via-care-only, adr-0009-doctor-reinstatement-via-care, adr-0010-notification-contact-lookup]
 ---
@@ -261,7 +261,12 @@ move with it. Care may still hide non-active doctors from search using hydrated 
 **Reinstating a suspended doctor** also goes through Care — Case 4 ([ADR 0009](../adr/0009-doctor-reinstatement-via-care.md)).
 
 ## Phase 2 — AI & Retrieval placement
-Phase 2 **adds** a third service rather than redesigning the boundary (PRD §12). It has its own
+**The two LLM-only capabilities live in care-service** ([ADR 0012](../adr/0012-llm-features-inside-care.md); built 2026-12-12, tested with a fake provider only, never run against real OpenAI, off by default, synthetic data only): complaint parsing and the pre-consultation summary. `care-api` (patient complaint triage, 8 s, no retry)
+and `care-worker` (drafts, 30 s, 3 attempts) call the LLM provider over HTTPS. Failure policy: **degrade** — triage
+answers `503 AiUnavailable` (keyword red-flag warnings still work), drafts retry then fail, booking is never
+affected. No inter-service surface is added.
+
+The rest of Phase 2 **adds** a third service rather than redesigning the boundary (PRD §12). It has its own
 dependencies (vector store, model providers), cost profile, and scaling behavior. It authenticates
 against Identity like any consumer: a new **service client** with its own scopes, a 300 s service
 token, and calls to **Care's internal APIs** for its tools (search doctors, available slots, book,

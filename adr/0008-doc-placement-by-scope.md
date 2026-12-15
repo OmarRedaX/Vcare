@@ -5,7 +5,7 @@ service: platform
 status: accepted
 diataxis: explanation
 date: 2026-09-15
-last_verified: 2026-09-15
+last_verified: 2026-12-15
 tags: [adr, decision, documentation, ai, hub-and-spoke]
 related: [adr-0002-hub-and-spoke-docs, overview, deployment, capacity, landscape, data-ownership, glossary]
 ---
