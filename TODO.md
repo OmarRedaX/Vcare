@@ -70,6 +70,10 @@ named by care-service), add `contracts/<service>.asyncapi.yaml` to the sync and 
   service client holds the scope in MVP. Provision one when admin tooling or the Phase-2 AI service needs it.
 
 ## Phase-2 AI & Retrieval service onboarding
+Scope is now ICD-10 retrieval, the help assistant and the booking agent: complaint parsing and summaries are in
+care-service ([ADR 0012](./adr/0012-llm-features-inside-care.md)).
+- [ ] **Before any real patient data reaches a model provider:** data processing agreement, Zero Data Retention,
+  patient consent, clinical review of the red-flag keyword rules, and a legal check of the retention periods.
 - [ ] New row in `catalog/service-catalog.md` (currently "planned") and a spoke repo with `docs/service-card.md` + `contracts/openapi.yaml`, then run the sync.
 - [ ] A service client in Identity (`service_clients`) with its own allowed scopes.
 - [ ] Define the Care internal endpoints and scopes its tools need (`searchDoctors`, `getAvailableSlots`, `bookConsultation`, `rescheduleConsultation`) — provider contract lands first in care-service.

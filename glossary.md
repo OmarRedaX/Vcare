@@ -4,7 +4,7 @@ owner: platform-team
 service: platform
 status: stable
 diataxis: reference
-last_verified: 2026-10-21
+last_verified: 2026-12-14
 tags: [glossary, ubiquitous-language, terminology]
 related: [prd, overview, data-ownership, landscape, adr-0008-doc-placement-by-scope]
 ---
@@ -68,7 +68,7 @@ here **before** it spreads with three different meanings.
 | **Identity sync status** | Care's per-doctor marker (`pending` / `synced` / `failed`) of whether Identity has confirmed the account-status change Care requested (Cases 1, 3 and 4); `failed` means Identity gave a permanent answer (`409 InvalidStatusTransition`, or `400`/`403`/`422`: drift or a refused request that retrying cannot fix) and a human must resolve it. A doctor is bookable only when approved **and** synced. | care-service |
 | **Case 4 (reinstatement)** | Integration case: an admin reinstates a suspended doctor in Care, which then asks Identity to move the account `suspended → active`. Failure policy retry-report-pending (as Case 1): `202 identitySync:"pending"` plus a durable job; never a `503`. See [landscape.md](./architecture/landscape.md) and [ADR 0009](./adr/0009-doctor-reinstatement-via-care.md). | care-service (consumer) / identity-service (provider) |
 | **Case 5 (contact lookup)** | Integration case: `care-worker` fetches recipient emails with `GET /internal/users/contacts?ids=` (scope `users:contact:read`) when delivering notifications. Failure policy delay (outbox backoff); the data is held in worker memory for the batch only, never cached, stored, or logged. See [ADR 0010](./adr/0010-notification-contact-lookup.md). | care-service (consumer) / identity-service (provider) |
-| **care-worker** | Care's background component: the same image as `care-api` with a worker entrypoint, one task, no public or internal listener. It runs named loops: `identity-sync` (one loop serving the verification, suspension and reinstatement jobs, suspension first), `upload-intent-purge`, `audit-partitions`; the notification outbox, reminders and cache refresh are planned. Tier 2: an outage delays work, never blocks a request. | care-service |
+| **care-worker** | Care's background component: the same image as `care-api` with a worker entrypoint, one task, no public or internal listener. It runs named loops: `identity-sync` (one loop serving the verification, suspension and reinstatement jobs, suspension first), `upload-intent-purge`, `audit-partitions`, `audit-retention`, `notification-outbox`, `consultation-reminders`, `notification-outbox-purge`, `ai-drafts`, `ai-retention`, `availability-refresh`, `availability-sweep`. Tier 2: an outage delays work, never blocks a request. | care-service |
 | **Next-available index** | Care's Redis sorted set (`next-available:index`) of each bookable doctor's earliest free slot start, with a per-doctor free-slot bitmap (**free-map**, 15-minute buckets, 14 days); derived, never a source of truth, kept fresh by remove-on-change, a worker refresh and a 120 s sweep (care ADR 0024). Used by doctor search to sort and filter by availability. |
 | **Notification outbox** | Care's `notification_outbox` table: a row is inserted in the same transaction as the business write (booking, reschedule, cancellation, schedule block) and delivered by `care-worker` to the email port, with backoff and `dead` after 8 attempts. It never blocks or rolls back a booking, and holds ids only. A specialization of **Outbox** below; recipient emails come from Case 5. | care-service |
 | **Request id** | A UUID in `X-Request-Id`, accepted or generated at the edge, echoed on every response, forwarded on every internal call, and written on every log line and audit row, so one trace spans both services. | platform |
@@ -86,6 +86,13 @@ here **before** it spreads with three different meanings.
 | **Platform scope** | A doc or fact true of the platform as a whole or of two or more services, or one that another service, ops, or product must agree on without reading one service's code. Lives only in the hub; frontmatter `service: platform` (ADR 0008). | platform |
 | **Service scope** | A doc or fact made true only by one service's code (modules, data model, configuration, its sizing derivation, its alerts). Lives only in that service's `docs/`. | platform |
 | **Roll-up** | The hub's one-row-per-service summary inside a split topic (capacity, deployment, availability, data ownership): headline values quoted with a link to the service doc where they are derived. Each number is authored once. | platform |
+
+## AI (ADR 0012)
+| Term | Definition | Owned by |
+|---|---|---|
+| **AI draft** | Clinical text produced by a model (parsed complaint or pre-consultation summary) that the assigned doctor confirms or rejects. Never part of the medical record. | care-service |
+| **Complaint triage** | The patient's live, pre-booking request that returns an urgency and a suggested specialty. Not a diagnosis; no model-written text. | care-service |
+| **Red flag** | Symptoms that need a human at once. Detected by keyword rules or the model; the model can never lower a rule's result. | care-service |
 
 ## Deliberate distinctions
 - **User vs Patient/Doctor profile** — a User is the *account* (credentials, role, status, name) in

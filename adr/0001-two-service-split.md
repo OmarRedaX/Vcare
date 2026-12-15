@@ -5,14 +5,14 @@ service: platform
 status: accepted
 diataxis: explanation
 date: 2026-09-14
-last_verified: 2026-09-14
+last_verified: 2026-12-14
 tags: [adr, decision, architecture, service-boundaries]
 related: [prd, landscape, data-ownership, adr-0003-service-token-s2s-auth]
 ---
 
 # ADR 0001 — Two services: Identity & Access, and Care
 
-- **Status:** Accepted
+- **Status:** Accepted; the Phase-2 AI paragraph is narrowed by [ADR 0012](0012-llm-features-inside-care.md)
 - **Date:** 2026-09-14
 - **Deciders:** platform-team, product owner
 

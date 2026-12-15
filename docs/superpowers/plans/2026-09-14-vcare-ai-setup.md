@@ -4,12 +4,14 @@ owner: platform-team
 service: platform
 status: approved
 diataxis: how-to
-last_verified: 2026-09-14
+last_verified: 2026-12-14
 tags: [plan, ai-setup, workflow]
 related: [vcare-ai-setup-design, prd]
 ---
 
 # vcare AI/Claude Setup Implementation Plan
+
+> **Historical record (2026-09-14).** This describes the initial AI-tooling setup and is not maintained. For the current system, start at the hub `INDEX.md`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
