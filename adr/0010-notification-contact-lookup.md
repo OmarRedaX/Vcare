@@ -5,7 +5,7 @@ service: platform
 status: accepted
 diataxis: explanation
 date: 2026-09-15
-last_verified: 2026-09-15
+last_verified: 2026-12-15
 tags: [adr, decision, notifications, pii, data-ownership, cross-service]
 related: [landscape, data-ownership, adr-0003-service-token-s2s-auth, adr-0001-two-service-split]
 ---

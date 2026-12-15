@@ -5,7 +5,7 @@ service: platform
 status: accepted
 diataxis: explanation
 date: 2026-09-15
-last_verified: 2026-09-15
+last_verified: 2026-12-15
 tags: [adr, decision, object-storage, edge, cors, security, uploads, downloads]
 related: [deployment, data-ownership, glossary, adr-0005-single-origin-edge-routing, adr-0007-managed-container-platform]
 ---
