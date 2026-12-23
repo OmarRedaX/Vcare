@@ -14,18 +14,16 @@ and pricing and keep a structured record of every consultation.
 |---|---|---|---|---|
 | identity-service | [OmarRedaX/vcare-identity-api](https://github.com/OmarRedaX/vcare-identity-api) | accounts, authentication, tokens, sessions, account status, service tokens | [card](./catalog/identity-service.card.md) | [openapi](./contracts/identity-service.openapi.yaml) |
 | care-service | [OmarRedaX/vcare-care-api](https://github.com/OmarRedaX/vcare-care-api) | doctors, verification, schedules, consultations, medical records, help center, audit | [card](./catalog/care-service.card.md) | [openapi](./contracts/care-service.openapi.yaml) |
-| ai-retrieval-service | not created (Phase 2) | complaint parsing, summaries, ICD-10 lookup, help assistant, booking agent | — | — |
+| ai-retrieval-service | not created (Phase 2) | ICD-10 lookup, help assistant, booking agent (complaint parsing and summaries are built into care-service, ADR 0012) | — | — |
 
 Full registry: [`catalog/service-catalog.md`](./catalog/service-catalog.md).
 
-**Where the build is:** both Tier 1 services have landed their **foundation** — a runnable Express 5
-skeleton (public + internal listeners, config, DI, errors, logging, request ids, validation, Knex,
-Redis, idempotency, rate limiting, graceful shutdown, worker loop, health probes, first migration,
-Docker, CI). **identity-service** has also built its **auth** module — the whole public auth surface
-(registration, login, refresh rotation, logout, password flows, own profile, JWKS) plus the outbox worker;
-its `users` module and all `/internal/*` endpoints are next. **care-service** has its foundation test
-suites and manual QA done; no domain endpoints yet. The contracts here are the design the remaining
-modules get built against. Each service's README has its own status and open follow-ups.
+**Where the build is:** every planned module of both Tier 1 services is built. **identity-service** covers
+accounts, authentication, sessions, admin user management, and the service-to-service `/internal/*` endpoints.
+**care-service** covers specialties, doctor verification, schedules, search and slots, consultations and video
+sessions, medical records, notifications, the help center, the audit log, and LLM complaint triage and
+pre-consultation summaries (off by default, never run against a real provider). Nothing is deployed, and there is
+no web client. Each service's README has its own status and what is still unverified.
 
 ## Start here
 
