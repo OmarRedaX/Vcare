@@ -3,7 +3,7 @@ title: vcare Docs Hub — Index
 owner: platform-team
 service: platform
 status: stable
-last_verified: 2026-09-15
+last_verified: 2026-12-12
 tags: [index, router, hub, platform]
 related: [prd, service-catalog, overview, deployment, capacity, landscape, glossary]
 ---
@@ -58,6 +58,7 @@ No event contracts exist: MVP is HTTP-only (see [TODO.md](./TODO.md)).
 | [adr/0008-doc-placement-by-scope.md](./adr/0008-doc-placement-by-scope.md) | platform-scope docs live only in the hub, service-scope docs only in the service; split topics use a roll-up |
 | [adr/0009-doctor-reinstatement-via-care.md](./adr/0009-doctor-reinstatement-via-care.md) | Care initiates doctor reinstatement (Case 4, retry-report-pending); Identity's internal route allows `suspended → active` |
 | [adr/0011-object-storage-host.md](./adr/0011-object-storage-host.md) | browsers reach a service's private bucket directly with presigned URLs — the one exception to the single origin; bucket CORS `POST` from the web origin only |
+| [adr/0012-llm-features-inside-care.md](./adr/0012-llm-features-inside-care.md) | why complaint parsing and pre-consultation summaries live in care-service, and the platform rules for calling a model provider |
 | [adr/0010-notification-contact-lookup.md](./adr/0010-notification-contact-lookup.md) | Care's worker resolves notification emails via Identity `GET /internal/users/contacts` (scope `users:contact:read`); never stored |
 
 ## Design history

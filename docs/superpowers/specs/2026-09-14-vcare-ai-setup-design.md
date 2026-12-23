@@ -4,12 +4,14 @@ owner: platform-team
 service: platform
 status: approved
 diataxis: explanation
-last_verified: 2026-09-14
+last_verified: 2026-12-14
 tags: [design, ai-setup, hub-and-spoke, workflow, skills]
 related: [prd, landscape, data-ownership, adr-0002-hub-and-spoke-docs]
 ---
 
 # vcare — AI/Claude setup (3 repos) — Design
+
+> **Historical record (2026-09-14).** This describes the initial AI-tooling setup and is not maintained. For the current system, start at the hub `INDEX.md`.
 
 _Date: 2026-09-14 • Status: Approved • Source of intent: [product/prd.md](../../../product/prd.md)_
 
