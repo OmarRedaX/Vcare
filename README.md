@@ -18,14 +18,12 @@ and pricing and keep a structured record of every consultation.
 
 Full registry: [`catalog/service-catalog.md`](./catalog/service-catalog.md).
 
-**Where the build is:** both Tier 1 services have landed their **foundation** — a runnable Express 5
-skeleton (public + internal listeners, config, DI, errors, logging, request ids, validation, Knex,
-Redis, idempotency, rate limiting, graceful shutdown, worker loop, health probes, first migration,
-Docker, CI). **identity-service** has also built its **auth** module — the whole public auth surface
-(registration, login, refresh rotation, logout, password flows, own profile, JWKS) plus the outbox worker;
-its `users` module and all `/internal/*` endpoints are next. **care-service** has its foundation test
-suites and manual QA done; no domain endpoints yet. The contracts here are the design the remaining
-modules get built against. Each service's README has its own status and open follow-ups.
+**Where the build is:** every planned module of both Tier 1 services is built. **identity-service** covers
+accounts, authentication, sessions, admin user management, and the service-to-service `/internal/*` endpoints.
+**care-service** covers specialties, doctor verification, schedules, search and slots, consultations and video
+sessions, medical records, notifications, the help center, and the audit log. Its LLM features are in review and
+not merged yet. Nothing is deployed, and there is no web client. Each service's README has its own status and what
+is still unverified.
 
 ## Start here
 
